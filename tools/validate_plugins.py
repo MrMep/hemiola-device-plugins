@@ -59,6 +59,26 @@ def main() -> int:
                     if isinstance(pid, str) and pid:
                         parameter_map[pid] = param
 
+        # Semantic warnings: parameter roles.
+        if isinstance(parameters, list):
+            for param_idx, param in enumerate(parameters):
+                if not isinstance(param, dict):
+                    continue
+                role = param.get("role")
+                if not isinstance(role, str) or not role:
+                    continue
+                send_command = param.get("sendCommand")
+                if isinstance(send_command, dict) and send_command.get("type") == "cc_pair":
+                    file_warnings.append(
+                        f"parameters[{param_idx}]: role '{role}' is not fed by the "
+                        "cc_pair receive path (use receiveCC)"
+                    )
+                elif send_command is not None:
+                    file_warnings.append(
+                        f"parameters[{param_idx}]: role '{role}' on a parameter with a "
+                        "sendCommand — a device-reported value should not be writable"
+                    )
+
         ui = data.get("ui") if isinstance(data, dict) else None
         actions = ui.get("actions") if isinstance(ui, dict) else None
         if isinstance(actions, list):

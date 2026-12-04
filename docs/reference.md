@@ -160,6 +160,13 @@ Optional. Known roles:
 - `battery`
 - `patch_list`
 
+This is the **SysEx** side of the battery role: the value is read out of a matched
+response frame at `byteIndex`.
+
+A device that reports its charge on a Control Change instead should use the
+[parameter-level `role`](#device-reported-fields) — same indicator, no SysEx frame
+required. Declare one or the other, never both.
+
 ### `byteIndex: integer`
 
 Optional. Used for role-based value extraction such as battery percentage.
@@ -236,6 +243,40 @@ Minimal shape:
 - `min`
 - `max`
 - `default`
+
+### Device-reported fields
+
+#### `role: string`
+
+Optional. Routes the value this parameter *receives* to a native app feature,
+instead of leaving it as a panel value only.
+
+| Role | Effect |
+|------|--------|
+| `battery` | Sends the value to the app-bar battery indicator, clamped to `0`–`100`. |
+
+Rules:
+
+- the role is fed by the **receive** path, so the parameter must declare
+  `receiveCC` (or the legacy `cc`). The schema rejects a `role` without one;
+- `cc_pair` feedback does **not** feed a role — use `receiveCC`;
+- the clamp to `0`–`100` is applied on top of the parameter's own `min`/`max`, so a
+  device reporting `127` shows `100` rather than a broken indicator;
+- the indicator is republished on every matching message, not only when the value
+  changes, so it reappears after a reconnect that reports an unchanged level;
+- this is the CC counterpart of the SysEx [`response.role`](#role-string). A device
+  should declare one or the other, never both.
+
+```json
+{
+  "id": "battery",
+  "min": 0,
+  "max": 100,
+  "default": 0,
+  "role": "battery",
+  "receiveCC": { "cc": 27, "channel": 15 }
+}
+```
 
 ### Legacy SysEx fields
 
@@ -1166,9 +1207,12 @@ Observed entry types in current plugins include:
 ## Runtime behaviors worth knowing
 
 - bundled plugins load from `assets/devices/*.json`
-- temporary author testing happens through Hemiola Plugin Developer Mode in the host app
+- plugins received through content updates load next and replace a bundled plugin with the same `slug`
+- plugins saved by the user with `Save Locally` load last and replace any JSON plugin with the same `slug`; their device name is followed by `(Local)`
+- author testing happens through Hemiola Plugin Developer Mode in the host app; no registration is needed
 - Developer Mode validates a selected JSON file before rendering it
-- Developer Mode renders the plugin in sandbox mode without registering or persisting it
+- Developer Mode renders the plugin in sandbox mode; nothing is registered or persisted until `Save Locally` is used
+- `Save Locally` refuses a plugin with `"enabled": false` and a `slug` that is not made of lowercase letters, digits, `_` and `-`
 - in sandbox mode, inbound MIDI still reaches the plugin but outbound MIDI is queued until the user presses `Send`
 - if a required behavior cannot be modeled with the current schema/runtime, create a gap analysis and maintainer instructions before proposing schema/runtime changes
 - a JSON plugin is skipped if `enabled` is `false`

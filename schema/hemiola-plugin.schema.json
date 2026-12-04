@@ -854,6 +854,13 @@
         "max": {
           "type": "integer"
         },
+        "role": {
+          "type": "string",
+          "enum": [
+            "battery"
+          ],
+          "description": "Routes this parameter's received value to a native app feature. \"battery\" publishes it to the app-bar battery indicator, clamped to 0-100. Fed by the receive path only, so receiveCC (or the legacy cc) is required; cc_pair is not supported."
+        },
         "default": {
           "type": "integer"
         },
@@ -944,7 +951,30 @@
         "initialString": {
           "type": "string"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "receiveCC"
+                ]
+              },
+              {
+                "required": [
+                  "cc"
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     "devicePreset": {
       "type": "object",

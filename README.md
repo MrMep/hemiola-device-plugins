@@ -156,7 +156,7 @@ The MIDI implementation chart alone is often enough for a first draft, but often
 
 ## Developer Mode
 
-Hemiola includes a Plugin Developer Mode for validating plugins against real hardware without permanently installing them.
+Hemiola includes a Plugin Developer Mode for validating plugins against real hardware, and for keeping on the device the ones you want to use. No account is needed.
 
 Developer Mode flow:
 
@@ -173,10 +173,12 @@ Sandbox behavior:
 - the queue is visible at the bottom of the screen and can be edited manually
 - `Send` flushes the queued messages to the device
 - `Clear` empties the queue
+- `Auto-Send To Device` sends each captured message as it is produced
+- `Save Locally` keeps the plugin on the device
 - `Exit` closes sandbox mode and restores normal Config Tool behavior
 - invalid JSON files are rejected before load with a warning dialog
 
-This workflow is for validation only. It does not register, install, or persist the plugin.
+Sandbox mode alone installs nothing. `Save Locally` does: the saved plugin is loaded at every start, takes precedence over a bundled plugin with the same `slug`, and is listed in Preferences → Local Plugins, where it can be removed. See [docs/local-plugins.md](docs/local-plugins.md).
 
 ## Contributing
 

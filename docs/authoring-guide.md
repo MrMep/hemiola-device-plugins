@@ -221,6 +221,28 @@ There are three common styles.
 }
 ```
 
+### 5.4 Battery level reported on a CC
+
+If the device reports its charge as a Control Change rather than in a SysEx frame,
+give the parameter `role: "battery"`. The received value feeds the app-bar battery
+indicator, the same one a SysEx `response.role` feeds — no SysEx frame, no
+manufacturer ID needed.
+
+```json
+{
+  "id": "battery",
+  "min": 0,
+  "max": 100,
+  "default": 0,
+  "role": "battery",
+  "receiveCC": { "cc": 27, "channel": 15 }
+}
+```
+
+The parameter is receive-only: give it no `sendCommand`, and declare either this or
+a SysEx battery response, never both. See
+[Device-reported fields](reference.md#device-reported-fields) in the reference.
+
 ## 6. Convert raw values into logical values
 
 Use these tools depending on the device encoding:
@@ -291,9 +313,16 @@ If the file is valid, the plugin is rendered in sandbox mode:
 - outbound MIDI is intercepted and appended to a queue at the bottom of the screen
 - `Send` transmits the entire queued batch
 - `Clear` removes the queued messages
+- `Auto-Send To Device` sends each captured message as it is produced
+- the file is watched and reloaded when it changes; `Reload now` reloads it on demand
+- `Save Locally` keeps the plugin on the device
 - `Exit` leaves sandbox mode
 
-This is intentionally not a sideload path. The plugin is not installed permanently and is not registered for later app launches.
+Developer Mode asks for no registration: confirming the dialog is enough, also for `Auto-Send To Device`.
+
+Sandbox mode itself installs nothing: on `Exit` the plugin is gone. `Save Locally` is what makes it permanent. A saved plugin is loaded at every start, after the bundled ones, wins over a bundled plugin with the same `slug`, and shows `(Local)` after the device name. It can be removed from Preferences → Local Plugins.
+
+See `local-plugins.md` for the full description: what is refused, how to update or remove a saved plugin, and how saved plugins travel in a backup.
 
 ## 11. Final validation checklist
 
@@ -306,6 +335,7 @@ Before proposing a plugin for inclusion, verify all of the following:
 - outbound messages match packet captures or device documentation
 - advanced widgets behave correctly with live device traffic
 - the plugin still works after exiting and re-entering sandbox mode
+- the plugin still works after `Save Locally`, with the app restarted and the device connected again
 
 ## Public-repo restricted contribution mode
 
@@ -373,7 +403,7 @@ Expect to discover these experimentally:
 
 ## 13. Release checklist
 
-Before publishing a plugin, confirm:
+Before submitting a plugin, confirm:
 
 - slug is stable
 - `enabled` is correct

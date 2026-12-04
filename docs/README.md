@@ -22,7 +22,10 @@ This documentation is split by purpose.
 6. `faq.md`
    Common pitfalls, edge cases, and debugging answers.
 
-7. `../schema/hemiola-plugin.schema.json`
+7. `local-plugins.md`
+   How to load a plugin from a file in the app, try it, and save it on the device.
+
+8. `../schema/hemiola-plugin.schema.json`
    Machine-readable schema for validation, autocomplete, and AI output constraints.
 
 ## Templates
@@ -82,6 +85,6 @@ The right workflow is therefore:
 
 For hands-on validation in the host app, use Hemiola Plugin Developer Mode.
 
-That flow lets you load a JSON file temporarily from the Config Tool via long-press, validates it before load, and renders it in a sandbox where outbound MIDI is queued instead of being sent automatically.
+That flow lets you load a JSON file from the Config Tool via long-press, validates it before load, and renders it in a sandbox where outbound MIDI is queued instead of being sent automatically. From the sandbox, `Save Locally` keeps the plugin on the device, where it is loaded at every start. No account is needed.
 
-Read `authoring-guide.md` for the full sandbox workflow.
+Read `authoring-guide.md` for the sandbox workflow and `local-plugins.md` for saving, updating and removing a plugin.
