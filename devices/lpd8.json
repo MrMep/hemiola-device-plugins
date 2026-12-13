@@ -510,7 +510,7 @@
   ],
   "presets": [
     {
-      "name": "Minimoog Perf",
+      "name": "Analog Synth Perf",
       "values": {
         "presetSlot": 1,
         "midiChannel": 10,
@@ -1435,7 +1435,7 @@
         },
         {
           "type": "subtitle",
-          "text": "Minimoog Perf"
+          "text": "Analog Synth Perf"
         },
         {
           "type": "item",
